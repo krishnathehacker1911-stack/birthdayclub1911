@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Birthday Club 🎂</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;background:linear-gradient(135deg,#6d28d9,#db2777);display:grid;place-items:center;padding:24px;color:#1f2937}
+.card{width:min(520px,100%);background:#fff;border-radius:28px;padding:34px;box-shadow:0 24px 70px #0004}.emoji{font-size:52px}h1{margin:6px 0 8px;font-size:34px}p{color:#6b7280;line-height:1.5}label{display:block;font-weight:700;margin:18px 0 7px}input{width:100%;padding:14px 15px;border:1px solid #d1d5db;border-radius:13px;font-size:16px}button{width:100%;margin-top:22px;padding:15px;border:0;border-radius:13px;background:#6d28d9;color:#fff;font-size:16px;font-weight:800;cursor:pointer}button:disabled{opacity:.6}.result{display:none;margin-top:22px;padding:20px;border-radius:18px;background:#f5f3ff;text-align:center}.days{font-size:38px;font-weight:900;color:#6d28d9}.notice{font-size:12px;margin-top:18px}.error{color:#b91c1c}.success{color:#166534}
+</style>
+</head>
+<body>
+<main class="card">
+<div class="emoji">🎂</div><h1>Join the Birthday Club!</h1>
+<p>Enter your name and birthday. We'll save it to our private birthday list so we can remember everyone's special day.</p>
+<form id="form">
+<label for="name">Your name</label><input id="name" maxlength="80" required autocomplete="name" placeholder="e.g. Krishna">
+<label for="dob">Your date of birth</label><input id="dob" type="date" required>
+<button id="submit">Check my birthday 🎉</button>
+</form>
+<div id="result" class="result"></div>
+<p class="notice">By submitting, you agree that your name and date of birth will be stored for the Birthday Club. Please only submit information you're comfortable sharing.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="PASTE_YOUR_SUPABASE_URL";
+const SUPABASE_KEY="PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY";
+const client=(SUPABASE_URL.startsWith("https://")&&!SUPABASE_KEY.startsWith("PASTE_"))?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+const form=document.querySelector("#form"), result=document.querySelector("#result"), btn=document.querySelector("#submit");
+function msg(html, cls=""){result.style.display="block";result.className="result "+cls;result.innerHTML=html}
+function birthdayMessage(name,dob){
+ const now=new Date(), b=new Date(now.getFullYear(), new Date(dob+"T00:00:00").getMonth(), new Date(dob+"T00:00:00").getDate());
+ const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ if(b.getTime()===today.getTime()) return `<h2>🎉 Happy Birthday, ${escapeHtml(name)}!</h2><p>Today is your special day! Have an amazing birthday! 🥳</p>`;
+ if(b<today) return `<h2>🎈 Belated Happy Birthday, ${escapeHtml(name)}!</h2><p>Your birthday already happened this year. Hope you had a fantastic one!</p>`;
+ const days=Math.ceil((b-today)/86400000);
+ return `<h2>🎁 Advance Happy Birthday, ${escapeHtml(name)}!</h2><p>Your birthday is coming in</p><div class="days">${days} day${days===1?"":"s"}</div><p>Get ready! 🎂</p>`;
+}
+function escapeHtml(s){const d=document.createElement("div");d.textContent=s;return d.innerHTML}
+form.addEventListener("submit",async e=>{
+ e.preventDefault(); const name=document.querySelector("#name").value.trim(), dob=document.querySelector("#dob").value;
+ if(!client){msg("The site is not connected to its database yet. Ask the site owner to finish the Supabase setup.","error");return}
+ btn.disabled=true; btn.textContent="Saving…";
+ const {error}=await client.from("birthdays").insert({name,dob});
+ if(error){msg("Sorry, we couldn't save your birthday. Please try again.","error");btn.disabled=false;btn.textContent="Check my birthday 🎉";return}
+ msg(birthdayMessage(name,dob),"success"); form.reset(); btn.disabled=false; btn.textContent="Check my birthday 🎉";
+});
+</script>
+</body></html>
