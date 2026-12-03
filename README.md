@@ -1,4 +1,4 @@
-# Birthday Club — public form + private admin list
+# Birthday Club 12 — public form + private admin list
 
 ## 1. Create the database
 Create a Supabase project, open SQL Editor, and run `schema.sql`.
